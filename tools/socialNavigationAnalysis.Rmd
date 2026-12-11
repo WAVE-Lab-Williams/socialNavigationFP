@@ -251,7 +251,7 @@ print(rt_by_group)
 rt_by_group <- fused_ind_exclude |> 
   filter(participant_gender == "male") |>
   filter(accuracy == 1) |>
-  filter(first_dot_delay == 1000)
+  filter(first_dot_delay == 5000) |>
   group_by(background_group) |>
   summarize(
     mean = mean(meanRT),
