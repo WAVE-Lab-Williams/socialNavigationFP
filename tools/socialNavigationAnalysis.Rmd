@@ -32,11 +32,15 @@ debrief_data <- read.csv("data/dataframe_debrief.csv", header=TRUE)
 
 all_data <- all_data |>
   filter(participant_id != "{{%PROLIFIC_PID%}}") |>
-  filter(!str_detect(participant_id, "no_query_worker")) 
+  filter(!str_detect(participant_id, "no_query_worker")) |>
+  mutate(new_data = grepl("2026-12-14", created_at)) |>
+  filter(new_data)
 
 debrief_data <- debrief_data |>
   filter(participant_id != "{{%PROLIFIC_PID%}}") |>
-  filter(!str_detect(participant_id, "no_query_worker")) 
+  filter(!str_detect(participant_id, "no_query_worker")) |>
+  mutate(new_data = grepl("2026-12-14", created_at)) |>
+  filter(!new_data)
  
 uniq <- unique(all_data$participant_id)
 uniq
@@ -109,6 +113,8 @@ cat("Valid Participants:", nrow(grouped_by_pid))
 ```{r}
 rt_by_group <- fused_ind_exclude |> 
   filter(accuracy == 1) |>
+  filter(trial_number >= 59) |>
+  filter(first_dot_delay == 450) |>
   group_by(background_group) |>
   summarize(
     mean = mean(meanRT),
@@ -155,7 +161,7 @@ fused_ind_exclude$first_dot_delay <- as.factor(fused_ind_exclude$first_dot_delay
 
 rt_by_group <- fused_ind_exclude |> 
   filter(accuracy == 1) |>
-  filter(first_dot_delay == 2000) |>
+  filter(first_dot_delay == 850) |>
   group_by(background_group) |>
   summarize(
     mean = mean(meanRT),
@@ -168,7 +174,7 @@ rt_by_group <- fused_ind_exclude |>
 ggplot(rt_by_group, aes(x=background_group, y=mean, fill=background_group)) +
   geom_col() + 
   geom_errorbar(aes(ymin=mean-se, ymax=mean+se)) +
-  labs(title= "Task Reaction Time by Display Group, Filtered to 2000ms", x="Conditon", y="Reaction Time, ms") +
+  labs(title= "Task Reaction Time by Display Group, Filtered to 850ms", x="Conditon", y="Reaction Time, ms") +
   scale_fill_paletteer_d("rcartocolor::DarkMint")
 
 print(rt_by_group)
@@ -178,7 +184,7 @@ fused_ind_exclude$first_dot_delay <- as.factor(fused_ind_exclude$first_dot_delay
 
 rt_by_group <- fused_ind_exclude |> 
   filter(accuracy == 1) |>
-  filter(first_dot_delay == 4000) |>
+  filter(first_dot_delay == 600) |>
   group_by(background_group) |>
   summarize(
     mean = mean(meanRT),
@@ -191,7 +197,7 @@ rt_by_group <- fused_ind_exclude |>
 ggplot(rt_by_group, aes(x=background_group, y=mean, fill=background_group)) +
   geom_col() + 
   geom_errorbar(aes(ymin=mean-se, ymax=mean+se)) +
-  labs(title= "Task Reaction Time by Display Group, Filtered to 4000ms", x="Conditon", y="Reaction Time, ms") +
+  labs(title= "Task Reaction Time by Display Group, Filtered to 600ms", x="Conditon", y="Reaction Time, ms") +
   scale_fill_paletteer_d("wesanderson::GrandBudapest1")
 
 print(rt_by_group)
@@ -201,7 +207,7 @@ print(rt_by_group)
 
 rt_by_group <- fused_ind_exclude |> 
   filter(accuracy == 1) |>
-  filter(first_dot_delay == 5000) |>
+  filter(first_dot_delay == 450) |>
   group_by(background_group) |>
   summarize(
     mean = mean(meanRT),
@@ -214,7 +220,7 @@ rt_by_group <- fused_ind_exclude |>
 ggplot(rt_by_group, aes(x=background_group, y=mean, fill=background_group)) +
   geom_col() + 
   geom_errorbar(aes(ymin=mean-se, ymax=mean+se)) +
-  labs(title= "Task Reaction Time by Display Group, Filtered to 5000ms", x="Conditon", y="Reaction Time, ms") +
+  labs(title= "Task Reaction Time by Display Group, Filtered to 450ms", x="Conditon", y="Reaction Time, ms") +
   scale_fill_paletteer_d("LaCroixColoR::Tangerine")
 
 print(rt_by_group)
@@ -251,7 +257,7 @@ print(rt_by_group)
 rt_by_group <- fused_ind_exclude |> 
   filter(participant_gender == "male") |>
   filter(accuracy == 1) |>
-  filter(first_dot_delay == 5000) |>
+  filter(first_dot_delay == 1000) |>
   group_by(background_group) |>
   summarize(
     mean = mean(meanRT),
@@ -281,7 +287,7 @@ print(rt_by_group)
 ```{r}
 grouped_data_RT <- fused_ind_exclude |>
   filter(accuracy == 1) |>
-  filter(first_dot_delay == 5000) |>
+  filter(first_dot_delay == 1000) |>
   group_by(participant_id, background_group) |>
   summarize(meanRT = mean(response_time)) |>
   ungroup()
